@@ -286,10 +286,8 @@
         <div class="col-md-6">
           <div class="input-group">
             <span class="input-group-text"><i class="bi bi-search"></i></span>
-            <input #searchInput type="text" class="form-control"
-              placeholder="Search by name, email, or role..."
-              [value]="searchTerm"
-              (input)="onSearchInput(searchInput.value)">
+            <input #searchInput type="text" class="form-control" placeholder="Search by name, email, or role..."
+              [value]="searchTerm" (input)="onSearchInput(searchInput.value)">
           </div>
         </div>
         <div class="col-md-3">
@@ -314,31 +312,35 @@
               <th style="width: 60px;">S.No</th>
               <th class="sortable-header" (click)="onSort('fullName')" style="cursor: pointer;">
                 Name
-                <i class="bi ms-1" [ngClass]="sortBy === 'fullName' ? (sortDirection === 'asc' ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up text-muted'"></i>
+                <i class="bi ms-1"
+                  [ngClass]="sortBy === 'fullName' ? (sortDirection === 'asc' ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up text-muted'"></i>
               </th>
               <th class="sortable-header" (click)="onSort('email')" style="cursor: pointer;">
                 Email
-                <i class="bi ms-1" [ngClass]="sortBy === 'email' ? (sortDirection === 'asc' ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up text-muted'"></i>
+                <i class="bi ms-1"
+                  [ngClass]="sortBy === 'email' ? (sortDirection === 'asc' ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up text-muted'"></i>
               </th>
               <th class="sortable-header" (click)="onSort('role')" style="cursor: pointer;">
                 Role
-                <i class="bi ms-1" [ngClass]="sortBy === 'role' ? (sortDirection === 'asc' ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up text-muted'"></i>
+                <i class="bi ms-1"
+                  [ngClass]="sortBy === 'role' ? (sortDirection === 'asc' ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up text-muted'"></i>
               </th>
               <th class="sortable-header" (click)="onSort('status')" style="cursor: pointer;">
                 Status
-                <i class="bi ms-1" [ngClass]="sortBy === 'status' ? (sortDirection === 'asc' ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up text-muted'"></i>
+                <i class="bi ms-1"
+                  [ngClass]="sortBy === 'status' ? (sortDirection === 'asc' ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up text-muted'"></i>
               </th>
               <th class="sortable-header" (click)="onSort('department')" style="cursor: pointer;">
                 Department
-                <i class="bi ms-1" [ngClass]="sortBy === 'department' ? (sortDirection === 'asc' ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up text-muted'"></i>
+                <i class="bi ms-1"
+                  [ngClass]="sortBy === 'department' ? (sortDirection === 'asc' ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up text-muted'"></i>
               </th>
               <th>Sub-Department</th>
               <th class="text-end">Actions</th>
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let user of paginatedUsers; let i = index; trackBy: trackByUserId"
-              (click)="goToUser(user.userId)" style="cursor:pointer;">
+            <tr *ngFor="let user of paginatedUsers; let i = index; trackBy: trackByUserId">
               <td>
                 <span class="fw-semibold text-muted">{{ (currentPage - 1) * pageSize + i + 1 }}</span>
               </td>
@@ -361,7 +363,9 @@
               </td>
               <td>
                 <span class="text-secondary small">
-                  {{ (user.subDepartmentNames && user.subDepartmentNames.length > 0) ? (user.subDepartmentNames.slice(0, 2).join(', ') + (user.subDepartmentNames.length > 2 ? ' +' + (user.subDepartmentNames.length - 2) : '')) :
+                  {{ (user.subDepartmentNames && user.subDepartmentNames.length > 0) ? (user.subDepartmentNames.slice(0,
+                  2).join(', ') + (user.subDepartmentNames.length > 2 ? ' +' + (user.subDepartmentNames.length - 2) :
+                  '')) :
                   'None' }}
                 </span>
               </td>
@@ -391,8 +395,7 @@
 
       <!-- Mobile List Cards -->
       <div class="d-md-none" *ngIf="!loading && paginatedUsers.length">
-        <div class="mobile-user-card" *ngFor="let user of paginatedUsers; trackBy: trackByUserId"
-          (click)="goToUser(user.userId)">
+        <div class="mobile-user-card" *ngFor="let user of paginatedUsers; trackBy: trackByUserId">
           <div class="d-flex justify-content-between align-items-start mb-2">
             <div>
               <h6 class="fw-bold mb-1" style="color: var(--text-main);">{{ user.fullName }}</h6>
@@ -406,11 +409,14 @@
           <div class="mb-2">
             <div class="small text-muted mb-1">
               <i class="bi bi-building me-1"></i>
-              <span>Department: {{ (user.departmentNames && user.departmentNames.length > 0) ? user.departmentNames.join(', ') : 'None' }}</span>
+              <span>Department: {{ (user.departmentNames && user.departmentNames.length > 0) ?
+                user.departmentNames.join(', ') : 'None' }}</span>
             </div>
             <div class="small text-muted">
               <i class="bi bi-diagram-2 me-1"></i>
-              <span>Sub-Department: {{ (user.subDepartmentNames && user.subDepartmentNames.length > 0) ? (user.subDepartmentNames.slice(0, 2).join(', ') + (user.subDepartmentNames.length > 2 ? ' +' + (user.subDepartmentNames.length - 2) : '')) : 'None' }}</span>
+              <span>Sub-Department: {{ (user.subDepartmentNames && user.subDepartmentNames.length > 0) ?
+                (user.subDepartmentNames.slice(0, 2).join(', ') + (user.subDepartmentNames.length > 2 ? ' +' +
+                (user.subDepartmentNames.length - 2) : '')) : 'None' }}</span>
             </div>
           </div>
           <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
