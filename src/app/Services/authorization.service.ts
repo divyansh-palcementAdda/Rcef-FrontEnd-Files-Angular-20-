@@ -235,6 +235,21 @@ export class AuthorizationService {
   }
 
   /**
+   * Returns true if the user can directly close this task (including pre-closure
+   * before scheduled start/due date). Teachers and SUB_ADMINs must use the closure
+   * request and approval workflow instead. Final scoped enforcement is on backend.
+   */
+  canCloseTaskDirectly(task: any): boolean {
+    if (!task) return false;
+    if (task.status === 'CLOSED' || task.status === 'RECURRINGPARENT') return false;
+    const rawRole = this.authService.getCurrentRole();
+    const role = rawRole ? rawRole.toUpperCase() : '';
+    if (role === 'SUB_ADMIN' || role === 'TEACHER') return false;
+    if (!this.hasPermission('TASK_CLOSE')) return false;
+    return this.canAccessTask(task);
+  }
+
+  /**
    * Returns true if the user can delete this task according to front-end UI permissions.
    * Fine-grained creator restrictions & assignment checks are enforced by backend API.
    */

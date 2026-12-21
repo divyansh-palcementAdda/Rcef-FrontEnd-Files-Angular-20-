@@ -84,7 +84,7 @@
           </button> -->
 
 
-          <!-- Start Task (For Assigned Users) -->
+          <!-- Start Task (PENDING / DELAYED / EXTENDED - assigned users only) -->
           <button
             *ngIf="isAssignedToCurrentUser && (task.status === 'PENDING' || task.status === 'DELAYED' || task.status === 'EXTENDED')"
             class="btn btn-success btn-sm px-3 py-1.5 rounded-3 d-flex align-items-center gap-1.5 fw-semibold task-header-action-btn"
@@ -94,12 +94,21 @@
             {{ isStarting ? 'Starting...' : 'Start Task' }}
           </button>
 
-          <!-- Add Request (For Assigned Users) -->
+          <!-- Add Request (IN_PROGRESS - assigned users only) -->
           <button *ngIf="isAssignedToCurrentUser && task.status === 'IN_PROGRESS'"
             class="btn btn-primary btn-sm px-3 py-1.5 rounded-3 d-flex align-items-center gap-1.5 fw-semibold task-header-action-btn"
             (click)="openAddRequestModal()"
             style="font-size: 0.85rem; background-color: #4f46e5; border-color: #4f46e5;">
             Add Request
+          </button>
+
+          <!-- Pre-Close Task (UPCOMING only - always opens Closure Request modal with required proof) -->
+          <button *ngIf="task.status === 'UPCOMING' && isAssignedToCurrentUser"
+            class="btn btn-outline-success btn-sm px-3 py-1.5 rounded-3 d-flex align-items-center gap-1.5 fw-semibold task-header-action-btn"
+            (click)="openAddRequestModal(true)"
+            style="font-size: 0.85rem;">
+            <i class="bi bi-check2-circle"></i>
+            Pre-Close Task
           </button>
 
           <!-- More Actions Dropdown -->
@@ -120,6 +129,7 @@
         <span class="badge-status" [ngClass]="{
           'status-in-progress': task.status === 'IN_PROGRESS',
           'status-pending': task.status === 'PENDING',
+          'status-upcoming': task.status === 'UPCOMING',
           'status-delayed': task.status === 'DELAYED',
           'status-closed': task.status === 'CLOSED',
           'status-extended': task.status === 'EXTENDED'
@@ -1368,6 +1378,41 @@
           </div>
         </div>
 
+        <!-- Closure Task Schedule Context (CLOSURE only) -->
+        <div class="mb-4" *ngIf="selectedRequest.requestType === 'CLOSURE' && (selectedRequest.taskStartDate || task?.startDate || selectedRequest.taskDueDate || task?.dueDate)">
+          <div class="alert alert-warning d-flex align-items-start gap-2 mb-3 py-2 px-3 rounded-3"
+            *ngIf="isRequestPreClosure(selectedRequest)">
+            <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+            <div class="small">
+              <strong>Pre-Closure Request:</strong> This task is scheduled for a future date and is being closed before its scheduled period.
+            </div>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="p-3 rounded-3 bg-light border border-secondary-subtle h-100">
+                <div class="text-muted mb-1"
+                  style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">
+                  <i class="bi bi-calendar-event me-1 text-secondary"></i>Scheduled Start Date
+                </div>
+                <div class="fw-bold text-dark" style="font-size: 0.95rem;">
+                  {{ (selectedRequest.taskStartDate || task?.startDate) ? ((selectedRequest.taskStartDate || task?.startDate) | date:'mediumDate') : 'Not specified' }}
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="p-3 rounded-3 bg-light border border-secondary-subtle h-100">
+                <div class="text-muted mb-1"
+                  style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">
+                  <i class="bi bi-calendar3 me-1 text-secondary"></i>Scheduled Due Date
+                </div>
+                <div class="fw-bold text-dark" style="font-size: 0.95rem;">
+                  {{ (selectedRequest.taskDueDate || task?.dueDate) ? ((selectedRequest.taskDueDate || task?.dueDate) | date:'mediumDate') : 'Not specified' }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Extension Due Dates Row (EXTENSION only) -->
         <div class="row g-3 mb-4" *ngIf="selectedRequest.requestType === 'EXTENSION'">
           <div class="col-md-6">
@@ -1754,11 +1799,16 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title fw-bold d-flex align-items-center gap-2">
-          <i class="bi bi-plus-circle text-primary"></i>Submit Completion or Extension Request
+          <i class="bi" [ngClass]="isPreClosureMode ? 'bi-check2-circle text-success' : 'bi-plus-circle text-primary'"></i>
+          {{ isPreClosureMode ? 'Submit Pre-Closure Request' : 'Submit Completion or Extension Request' }}
         </h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
+        <div *ngIf="errorMessage" class="alert alert-danger py-2 px-3 small rounded-3 mb-3 d-flex align-items-center gap-2">
+          <i class="bi bi-exclamation-circle-fill"></i>
+          <span>{{ errorMessage }}</span>
+        </div>
         <form #requestForm="ngForm">
 
           <!-- Task Info banner -->
@@ -1773,8 +1823,8 @@
             </div>
           </div>
 
-          <!-- Request Type Select -->
-          <div class="mb-4">
+          <!-- Request Type Select (Hidden in Pre-Closure mode - locked to CLOSURE with proof) -->
+          <div class="mb-4" *ngIf="!isPreClosureMode">
             <label class="form-label fw-semibold mb-2">Request Type <span class="text-danger">*</span></label>
             <div class="row g-3">
               <div class="col-md-6">
@@ -1809,6 +1859,19 @@
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <!-- Pre-Closure Notice Banner (CLOSURE on future start/due date) -->
+          <div class="alert alert-warning d-flex align-items-start gap-2 mb-4 py-2.5 px-3 rounded-3"
+            *ngIf="newRequest.requestType === 'CLOSURE' && isCurrentTaskPreClosure()">
+            <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+            <div class="small">
+              <strong>Pre-Closure Notice:</strong> This task is scheduled for a future date
+              (Start: <strong>{{ task?.startDate ? (task?.startDate | date:'mediumDate') : 'Not specified' }}</strong>,
+              Due: <strong>{{ task?.dueDate ? (task?.dueDate | date:'mediumDate') : 'Not specified' }}</strong>,
+              Status: <strong>{{ formatStatus(task?.status) }}</strong>).
+              You will be asked to confirm closure before submission.
             </div>
           </div>
 
@@ -2215,7 +2278,7 @@
           (click)="addRequest()">
           <i *ngIf="isAddingReq" class="bi bi-arrow-repeat spinner me-2"></i>
           <i *ngIf="!isAddingReq" class="bi bi-send me-2"></i>
-          {{ isAddingReq ? 'Submitting...' : 'Submit Request' }}
+          {{ isAddingReq ? 'Submitting...' : (isPreClosureMode ? 'Submit Pre-Closure Request' : 'Submit Request') }}
         </button>
       </div>
     </div>

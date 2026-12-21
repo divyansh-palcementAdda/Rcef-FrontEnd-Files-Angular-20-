@@ -213,6 +213,11 @@ getInstanceDetails(instanceId: number): Observable<ApiResponse<TaskDto>> {
   startTask(taskId: number): Observable<ApiResponse<TaskDto>> {
     return this.http.patch<ApiResponse<TaskDto>>(`${this.baseUrl}/${taskId}/start`, {});
   }
+
+  // 2b. Direct Close Task (supports pre-closure before start/due date for authorized roles)
+  closeTask(taskId: number): Observable<ApiResponse<TaskDto>> {
+    return this.http.patch<ApiResponse<TaskDto>>(`${this.baseUrl}/${taskId}/close`, {});
+  }
   // In TaskApiService.ts
 
 getAllRecurringParentTasks(): Observable<ApiResponse<TaskDto[]>> {

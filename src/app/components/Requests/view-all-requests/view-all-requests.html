@@ -438,6 +438,27 @@
               </div>
             </div>
 
+            <!-- Closure Schedule Row (CLOSURE only) -->
+            <div class="mt-2 pt-2 border-top" *ngIf="activeRequestDetail.requestType === 'CLOSURE'">
+              <div class="alert alert-warning d-flex align-items-start gap-2 mb-2 py-2 px-3 rounded-3"
+                *ngIf="isPreClosureRequest(activeRequestDetail)">
+                <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+                <div class="small">
+                  <strong>Pre-Closure Request:</strong> Scheduled for a future date. Approving will close this task before its scheduled period.
+                </div>
+              </div>
+              <div class="row g-3">
+                <div class="col-6">
+                  <span class="small text-muted d-block"><i class="bi bi-calendar-event me-1"></i>Scheduled Start Date</span>
+                  <span class="small fw-semibold text-dark">{{ activeRequestDetail.taskStartDate ? (activeRequestDetail.taskStartDate | date:'mediumDate') : 'Not specified' }}</span>
+                </div>
+                <div class="col-6">
+                  <span class="small text-muted d-block"><i class="bi bi-calendar3 me-1"></i>Scheduled Due Date</span>
+                  <span class="small fw-semibold text-dark">{{ activeRequestDetail.taskDueDate ? (activeRequestDetail.taskDueDate | date:'mediumDate') : 'Not specified' }}</span>
+                </div>
+              </div>
+            </div>
+
             <!-- Extension Due Dates Row (EXTENSION only) -->
             <div class="row g-3 mt-2 pt-2 border-top" *ngIf="activeRequestDetail.requestType === 'EXTENSION'">
               <div class="col-6">
@@ -548,6 +569,34 @@
         <button type="button" class="btn-close" (click)="closeApproveDialog()" aria-label="Close"></button>
       </div>
       <div class="modal-body p-4">
+        <!-- Pre-Closure Confirmation Notice (CLOSURE on future start/due date) -->
+        <div class="mb-3" *ngIf="approveDialog.requestType === 'CLOSURE' && isPreClosureRequest(approveDialog)">
+          <div class="alert alert-warning d-flex align-items-start gap-2 mb-2 py-2 px-3 rounded-3">
+            <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+            <div class="small">
+              <strong>This task is scheduled for a future date.</strong> Are you sure you want to close it before its scheduled period?
+            </div>
+          </div>
+          <div class="p-3 rounded bg-light border border-secondary-subtle small">
+            <div class="d-flex justify-content-between mb-1" *ngIf="approveDialog.taskTitle">
+              <span class="text-muted">Task Name:</span>
+              <strong class="text-dark text-end ms-2">{{ approveDialog.taskTitle }}</strong>
+            </div>
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-muted">Scheduled Start Date:</span>
+              <strong class="text-dark">{{ approveDialog.taskStartDate ? (approveDialog.taskStartDate | date:'mediumDate') : 'Not specified' }}</strong>
+            </div>
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-muted">Scheduled Due Date:</span>
+              <strong class="text-dark">{{ approveDialog.taskDueDate ? (approveDialog.taskDueDate | date:'mediumDate') : 'Not specified' }}</strong>
+            </div>
+            <div class="d-flex justify-content-between" *ngIf="approveDialog.taskStatus">
+              <span class="text-muted">Current Status:</span>
+              <strong class="text-dark">{{ approveDialog.taskStatus }}</strong>
+            </div>
+          </div>
+        </div>
+
         <div class="mb-3" *ngIf="approveDialog.requestType === 'EXTENSION'">
           <div class="p-3 mb-3 rounded bg-light border border-secondary-subtle">
             <div class="d-flex justify-content-between align-items-center mb-2" *ngIf="approveDialog.taskDueDate">
@@ -578,7 +627,9 @@
 
         <div class="d-flex gap-2 justify-content-end">
           <button class="btn btn-light px-4 border" (click)="closeApproveDialog()">Cancel</button>
-          <button class="btn btn-success px-4" (click)="submitApprove()">Approve</button>
+          <button class="btn" [ngClass]="isPreClosureRequest(approveDialog) ? 'btn-warning' : 'btn-success'" (click)="submitApprove()">
+            {{ isPreClosureRequest(approveDialog) ? 'Confirm Closure' : 'Approve' }}
+          </button>
         </div>
       </div>
     </div>

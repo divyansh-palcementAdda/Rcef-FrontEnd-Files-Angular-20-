@@ -20,6 +20,7 @@ import { ConfirmDialogService } from '../../../Services/confirm-dialog.service';
 import { ToastService } from '../../../Services/ToastData';
 import { AuthApiService } from '../../../Services/auth-api-service';
 import { AuthorizationService } from '../../../Services/authorization.service';
+import { isPreClosure, buildPreClosureConfirmationMessage } from '../../../Services/task-closure.util';
 
 
 interface EnrichedDepartment {
@@ -57,6 +58,8 @@ export class ViewTask implements OnInit, OnDestroy {
 
   task?: TaskDto;
   isStarting = false;
+  isClosing = false;
+  isPreClosureMode = false;
   isMoreActionsOpen = false;
   dynamicProofValues: { [key: string]: any } = {};
   dynamicProofFiles: { [key: string]: any } = {};
@@ -323,6 +326,74 @@ export class ViewTask implements OnInit, OnDestroy {
   canDeleteTask(): boolean {
     if (!this.task) return false;
     return this.authorizationService.canDeleteTask(this.task);
+  }
+
+  canCloseTaskDirectly(): boolean {
+    if (!this.task) return false;
+    return this.authorizationService.canCloseTaskDirectly(this.task);
+  }
+
+  isCurrentTaskPreClosure(): boolean {
+    if (!this.task) return false;
+    return isPreClosure(this.task.startDate, this.task.dueDate);
+  }
+
+  isRequestPreClosure(req?: TaskRequestDto | null): boolean {
+    if (!req || req.requestType !== 'CLOSURE') return false;
+    return isPreClosure(req.taskStartDate || this.task?.startDate, req.taskDueDate || this.task?.dueDate);
+  }
+
+  closeTaskDirectly(): void {
+    if (!this.task || !this.canCloseTaskDirectly() || this.isClosing) return;
+
+    const preClose = this.isCurrentTaskPreClosure();
+    const dialogOpts = preClose
+      ? {
+          title: 'Confirm Pre-Closure',
+          message: buildPreClosureConfirmationMessage({
+            taskTitle: this.task.title,
+            startDate: this.task.startDate,
+            dueDate: this.task.dueDate,
+            status: this.formatStatus(this.task.status)
+          }),
+          confirmText: 'Confirm Closure',
+          cancelText: 'Cancel',
+          type: 'warning' as const
+        }
+      : {
+          title: 'Close Task',
+          message: `Are you sure you want to close '${this.task.title}'?`,
+          confirmText: 'Confirm Closure',
+          cancelText: 'Cancel',
+          type: 'info' as const
+        };
+
+    this.confirmDialog.confirm(dialogOpts).then(confirmed => {
+      if (!confirmed || !this.task) return;
+      this.isClosing = true;
+      this.taskService.closeTask(this.taskId).pipe(
+        finalize(() => this.isClosing = false)
+      ).subscribe({
+        next: (res) => {
+          if (res.success) {
+            this.toastService.show({
+              title: preClose ? 'Task Pre-Closed' : 'Task Closed',
+              message: res.message || 'Task closed successfully.'
+            });
+            this.reloadTask();
+          } else {
+            this.errorMessage = res.message || 'Failed to close task.';
+          }
+        },
+        error: (err) => {
+          this.errorMessage = err.error?.message || 'Failed to close task. Please try again.';
+          this.toastService.show({
+            title: 'Close Failed',
+            message: this.errorMessage
+          });
+        }
+      });
+    });
   }
 
   deleteTask(): void {
@@ -673,7 +744,9 @@ export class ViewTask implements OnInit, OnDestroy {
     return this.isAssigned;
   }
 
-  openAddRequestModal(): void {
+  openAddRequestModal(preClosureMode: boolean = false): void {
+    this.isPreClosureMode = preClosureMode;
+    this.errorMessage = '';
     this.newRequest = { requestType: 'CLOSURE', remarks: '', requestedDueDate: '' };
     this.requestedDueDateError = '';
     this.selectedProofs = [];
@@ -957,6 +1030,34 @@ export class ViewTask implements OnInit, OnDestroy {
       }
     }
 
+    if (this.newRequest.requestType === 'CLOSURE' && this.isCurrentTaskPreClosure()) {
+      this.confirmDialog.confirm({
+        title: 'Confirm Pre-Closure Request',
+        message: buildPreClosureConfirmationMessage({
+          taskTitle: this.task?.title,
+          startDate: this.task?.startDate,
+          dueDate: this.task?.dueDate,
+          status: this.formatStatus(this.task?.status)
+        }),
+        confirmText: 'Confirm Closure',
+        cancelText: 'Cancel',
+        type: 'warning'
+      }).then(confirmed => {
+        if (confirmed) {
+          this.executeAddRequest();
+        }
+      });
+      return;
+    }
+
+    this.executeAddRequest();
+  }
+
+  private executeAddRequest(): void {
+    if (!this.newRequest.requestType || this.isAddingReq) {
+      return;
+    }
+
     this.isAddingReq = true;
     this.errorMessage = '';
 
@@ -1193,13 +1294,28 @@ export class ViewTask implements OnInit, OnDestroy {
   }
 
   approveFromModal(requestId: number): void {
-    this.confirmDialog.confirm({
-      title: 'Approve Closure Request',
-      message: 'Are you sure you want to approve this closure request?',
-      confirmText: 'Approve',
-      cancelText: 'Cancel',
-      type: 'info'
-    }).then(confirmed => {
+    const req = this.selectedRequest || this.task?.requests?.find(r => r.requestId === requestId);
+    const preClose = isPreClosure(req?.taskStartDate || this.task?.startDate, req?.taskDueDate || this.task?.dueDate);
+    this.confirmDialog.confirm(preClose
+      ? {
+          title: 'Confirm Pre-Closure Approval',
+          message: buildPreClosureConfirmationMessage({
+            taskTitle: req?.taskTitle || this.task?.title,
+            startDate: req?.taskStartDate || this.task?.startDate,
+            dueDate: req?.taskDueDate || this.task?.dueDate,
+            status: this.formatStatus(this.task?.status)
+          }),
+          confirmText: 'Confirm Closure',
+          cancelText: 'Cancel',
+          type: 'warning'
+        }
+      : {
+          title: 'Approve Closure Request',
+          message: 'Are you sure you want to approve this closure request?',
+          confirmText: 'Approve',
+          cancelText: 'Cancel',
+          type: 'info'
+        }).then(confirmed => {
       if (!confirmed) return;
       this.requestDetailModal?.hide();
       this.requestService.approveRequest(this.taskId, requestId, {}).subscribe({
@@ -1281,13 +1397,28 @@ export class ViewTask implements OnInit, OnDestroy {
   // --- REQUEST APPROVAL / REJECTION ---
 
   approveClosureRequest(requestId: number): void {
-    this.confirmDialog.confirm({
-      title: 'Approve Closure Request',
-      message: 'Are you sure you want to approve this closure request?',
-      confirmText: 'Approve',
-      cancelText: 'Cancel',
-      type: 'info'
-    }).then(confirmed => {
+    const req = this.task?.requests?.find(r => r.requestId === requestId);
+    const preClose = isPreClosure(req?.taskStartDate || this.task?.startDate, req?.taskDueDate || this.task?.dueDate);
+    this.confirmDialog.confirm(preClose
+      ? {
+          title: 'Confirm Pre-Closure Approval',
+          message: buildPreClosureConfirmationMessage({
+            taskTitle: req?.taskTitle || this.task?.title,
+            startDate: req?.taskStartDate || this.task?.startDate,
+            dueDate: req?.taskDueDate || this.task?.dueDate,
+            status: this.formatStatus(this.task?.status)
+          }),
+          confirmText: 'Confirm Closure',
+          cancelText: 'Cancel',
+          type: 'warning'
+        }
+      : {
+          title: 'Approve Closure Request',
+          message: 'Are you sure you want to approve this closure request?',
+          confirmText: 'Approve',
+          cancelText: 'Cancel',
+          type: 'info'
+        }).then(confirmed => {
       if (!confirmed) return;
       this.requestService.approveRequest(this.taskId, requestId, {}).subscribe({
         next: (res) => {
