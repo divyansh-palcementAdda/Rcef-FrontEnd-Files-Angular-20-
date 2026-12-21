@@ -340,7 +340,8 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let user of paginatedUsers; let i = index; trackBy: trackByUserId">
+            <tr *ngFor="let user of paginatedUsers; let i = index; trackBy: trackByUserId"
+              (click)="viewUser($event, user.userId)">
               <td>
                 <span class="fw-semibold text-muted">{{ (currentPage - 1) * pageSize + i + 1 }}</span>
               </td>
@@ -395,7 +396,8 @@
 
       <!-- Mobile List Cards -->
       <div class="d-md-none" *ngIf="!loading && paginatedUsers.length">
-        <div class="mobile-user-card" *ngFor="let user of paginatedUsers; trackBy: trackByUserId">
+        <div class="mobile-user-card" *ngFor="let user of paginatedUsers; trackBy: trackByUserId"
+          (click)="viewUser($event, user.userId)">
           <div class="d-flex justify-content-between align-items-start mb-2">
             <div>
               <h6 class="fw-bold mb-1" style="color: var(--text-main);">{{ user.fullName }}</h6>
