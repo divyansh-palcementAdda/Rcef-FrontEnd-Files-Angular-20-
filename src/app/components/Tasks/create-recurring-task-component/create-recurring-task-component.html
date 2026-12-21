@@ -92,6 +92,28 @@
             }
           </div>
 
+          <!-- Subject (Optional Free Text) -->
+          <div class="col-12">
+            <label class="form-label fw-semibold">
+              Subject
+              <span class="text-muted fw-normal">(Optional)</span>
+            </label>
+            <div class="input-group">
+              <span class="input-group-text bg-indigo-subtle text-indigo-dark">
+                <i class="bi bi-journal-text"></i>
+              </span>
+              <input type="text" class="form-control" formControlName="subjectText" maxlength="255"
+                placeholder="Enter subject (optional)"
+                [class.is-invalid]="f['subjectText'].touched && f['subjectText'].invalid" />
+            </div>
+            <div class="field-hint">Optional simple text subject for this task (max 255 characters).</div>
+            @if (f['subjectText'].touched && f['subjectText'].invalid) {
+            <div class="invalid-feedback d-block">
+              <small>Maximum 255 characters allowed.</small>
+            </div>
+            }
+          </div>
+
           <!-- Status -->
           <div class="col-md-6">
             <label class="form-label fw-semibold">

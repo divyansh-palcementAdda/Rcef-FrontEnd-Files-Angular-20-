@@ -52,5 +52,6 @@ export interface TaskDto {
   subDepartmentNames?: string[];
   subjectId?: number;
   subjectName?: string;
+  subjectText?: string;
   taskType?: string;
 }

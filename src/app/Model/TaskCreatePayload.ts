@@ -2,6 +2,7 @@
 export interface TaskCreatePayload {
   title: string;
   description?: string;
+  subjectText?: string | null;
   startDate?: string;           // ISO string e.g. "2026-01-25T10:00:00"
   dueDate: string;              // required
   status: 'PENDING';

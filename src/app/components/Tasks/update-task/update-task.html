@@ -310,9 +310,25 @@
               <div class="field-hint">Specify sub-departments inside selected parent departments.</div>
             </div>
 
+            <!-- Free-Text Subject (Optional) -->
+            <div>
+              <label class="form-label">Subject <span class="text-muted fw-normal">(Optional)</span></label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-journal-text"></i></span>
+                <input type="text" class="form-control" formControlName="subjectText" maxlength="255"
+                  placeholder="Enter subject (optional)" (focus)="closeAllDropdowns()"
+                  [ngClass]="{ 'is-invalid': taskForm.get('subjectText')?.touched && taskForm.get('subjectText')?.invalid }" />
+              </div>
+              <div class="field-hint">Optional simple text subject for this task (max 255 characters).</div>
+              <div *ngIf="taskForm.get('subjectText')?.touched && taskForm.get('subjectText')?.errors?.['maxlength']"
+                class="text-danger small mt-1">
+                <small>Subject cannot exceed 255 characters.</small>
+              </div>
+            </div>
+
             <!-- Subject Selection -->
             <div *ngIf="getSelectedSubDeptIds().length > 0 && subjects.length > 0">
-              <label class="form-label">Subject (Optional)</label>
+              <label class="form-label">Linked Subject (Optional)</label>
               <div class="input-group">
                 <span class="input-group-text"><i class="bi bi-book"></i></span>
                 <select class="form-select" formControlName="subjectId" (focus)="closeAllDropdowns()">

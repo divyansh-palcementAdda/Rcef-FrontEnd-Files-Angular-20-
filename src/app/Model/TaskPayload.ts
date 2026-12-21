@@ -8,6 +8,9 @@ export interface TaskPayload {
   /** 📄 Task description or notes */
   description?: string;
 
+  /** 📚 Optional free-text subject */
+  subjectText?: string | null;
+
   /** ⏰ Deadline date (ISO format recommended) */
   dueDate?: string; // Backend expects LocalDateTime → send ISO string
 

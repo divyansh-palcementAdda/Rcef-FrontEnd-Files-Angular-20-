@@ -43,6 +43,7 @@ interface TaskFormControls {
   subDepartmentId: any;
   subDepartmentIds: any;
   subjectId: any;
+  subjectText: any;
   isTemplateTask: any;
   templateCategoryId: any;
   templateId: any;
@@ -229,6 +230,7 @@ export class UpdateTaskComponent implements OnInit, AfterViewInit {
       subDepartmentId: [null],
       subDepartmentIds: [[]],
       subjectId: [null],
+      subjectText: ['', [Validators.maxLength(255)]],
       isTemplateTask: [false],
       templateCategoryId: [null],
       templateId: [null],
@@ -505,6 +507,7 @@ export class UpdateTaskComponent implements OnInit, AfterViewInit {
       subDepartmentId: task.subDepartmentId ?? null,
       subDepartmentIds: task.subDepartmentIds ?? [],
       subjectId: task.subjectId ?? null,
+      subjectText: task.subjectText ?? '',
       isTemplateTask: isTemplate,
       templateCategoryId: templateCategoryId,
       templateId: templateId,
@@ -936,7 +939,7 @@ export class UpdateTaskComponent implements OnInit, AfterViewInit {
     }
 
     const rawForm = this.taskForm.getRawValue();
-    const { startDate, dueDate, departmentIds, assignedToIds, assignToSelf, status, subDepartmentId, subDepartmentIds, subjectId, isTemplateTask, templateId, targetCount, targetPercentage } = rawForm;
+    const { startDate, dueDate, departmentIds, assignedToIds, assignToSelf, status, subDepartmentId, subDepartmentIds, subjectId, subjectText, isTemplateTask, templateId, targetCount, targetPercentage } = rawForm;
 
     const v = this.validateDates(startDate, dueDate);
     if (!v.valid) {
@@ -967,6 +970,7 @@ export class UpdateTaskComponent implements OnInit, AfterViewInit {
       subDepartmentId: subDepartmentId || null,
       subDepartmentIds: subDepartmentIds || [],
       subjectId: subjectId || null,
+      subjectText: subjectText !== null && subjectText !== undefined ? subjectText.trim() : '',
       templateId: isTemplateTask ? +templateId : null,
       targetCount: (isTemplateTask && targetCount) ? +targetCount : null,
       targetPercentage: (isTemplateTask && targetPercentageVal) ? targetPercentageVal : null,

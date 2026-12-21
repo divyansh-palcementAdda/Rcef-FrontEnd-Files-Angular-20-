@@ -42,6 +42,7 @@ type RecurrenceType = 'DAILY' | 'WEEKLY' | 'MONTHLY';
 interface TaskFormControls {
   title: AbstractControl;
   description: AbstractControl;
+  subjectText: AbstractControl;
   status: AbstractControl;
   startDate: AbstractControl;
   dueDate: AbstractControl;
@@ -191,6 +192,9 @@ export class CreateRecurringTaskComponent implements OnInit, AfterViewInit, OnDe
       ]],
       description: ['', [
         Validators.maxLength(2000)
+      ]],
+      subjectText: ['', [
+        Validators.maxLength(255)
       ]],
       status: [null, Validators.required],
       startDate: [''],
@@ -643,6 +647,7 @@ private async loadUsersForSubDepartment(subDeptId: string): Promise<void> {
     return {
       title: this.taskForm.get('title')!,
       description: this.taskForm.get('description')!,
+      subjectText: this.taskForm.get('subjectText')!,
       status: this.taskForm.get('status')!,
       startDate: this.taskForm.get('startDate')!,
       dueDate: this.taskForm.get('dueDate')!,
@@ -817,6 +822,7 @@ private async loadUsersForSubDepartment(subDeptId: string): Promise<void> {
     const payload: any = {
       title: formValue.title,
       description: formValue.description || '',
+      subjectText: formValue.subjectText ? formValue.subjectText.trim() || null : null,
       status: formValue.status,
       startDate: formValue.startDate 
         ? new Date(formValue.startDate).toISOString()

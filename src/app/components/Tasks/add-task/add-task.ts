@@ -35,6 +35,7 @@ interface TaskFormControls {
   subDepartmentId: any;
   subDepartmentIds: any;
   subjectId: any;
+  subjectText: any;
 }
 
 @Component({
@@ -357,6 +358,7 @@ export class AddTaskComponent implements OnInit, AfterViewInit {
       subDepartmentId: [null],
       subDepartmentIds: [[]],
       subjectId: [null],
+      subjectText: ['', [Validators.maxLength(255)]],
       isTemplateTask: [false],
       templateCategoryId: [null],
       templateId: [null],
@@ -885,7 +887,7 @@ export class AddTaskComponent implements OnInit, AfterViewInit {
     }
 
     const rawForm = this.taskForm.getRawValue();
-    const { startDate, dueDate, departmentIds, assignedToIds, assignToSelf, status, subDepartmentId, subDepartmentIds, subjectId, isTemplateTask, templateId, targetCount, targetPercentage } = rawForm;
+    const { startDate, dueDate, departmentIds, assignedToIds, assignToSelf, status, subDepartmentId, subDepartmentIds, subjectId, subjectText, isTemplateTask, templateId, targetCount, targetPercentage } = rawForm;
 
     // === CLIENT-SIDE DATE VALIDATION (must match backend) ===
     const dateValidation = this.validateDatesClientSide(startDate, dueDate, status);
@@ -922,6 +924,7 @@ export class AddTaskComponent implements OnInit, AfterViewInit {
       subDepartmentId: subDepartmentId || null,
       subDepartmentIds: subDepartmentIds || [],
       subjectId: subjectId || null,
+      subjectText: subjectText ? subjectText.trim() || null : null,
       templateId: isTemplateTask ? +templateId : null,
       targetCount: (isTemplateTask && targetCount) ? +targetCount : null,
       targetPercentage: (isTemplateTask && targetPercentageVal) ? targetPercentageVal : null

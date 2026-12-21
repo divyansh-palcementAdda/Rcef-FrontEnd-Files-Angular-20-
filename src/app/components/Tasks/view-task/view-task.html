@@ -234,10 +234,19 @@
               </strong>
             </div>
 
-            <!-- Subject -->
-            <div class="col-md-6" *ngIf="task.subjectName">
+            <!-- Subject (Free-Text) -->
+            <div class="col-md-6" *ngIf="task.subjectText">
               <span class="meta-label-top d-block"
                 style="font-size: 0.7rem; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.05em;">SUBJECT</span>
+              <strong class="text-dark" style="font-size: 0.875rem; font-weight: 600;">
+                {{ task.subjectText }}
+              </strong>
+            </div>
+
+            <!-- Linked Subject (Relational) -->
+            <div class="col-md-6" *ngIf="task.subjectName">
+              <span class="meta-label-top d-block"
+                style="font-size: 0.7rem; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.05em;">{{ task.subjectText ? 'LINKED SUBJECT' : 'SUBJECT' }}</span>
               <strong class="text-dark" style="font-size: 0.875rem; font-weight: 600;">
                 {{ task.subjectName }}
               </strong>
@@ -1395,7 +1404,7 @@
                   <i class="bi bi-calendar-event me-1 text-secondary"></i>Scheduled Start Date
                 </div>
                 <div class="fw-bold text-dark" style="font-size: 0.95rem;">
-                  {{ (selectedRequest.taskStartDate || task?.startDate) ? ((selectedRequest.taskStartDate || task?.startDate) | date:'mediumDate') : 'Not specified' }}
+                  {{ (selectedRequest.taskStartDate || task.startDate) ? ((selectedRequest.taskStartDate || task.startDate) | date:'mediumDate') : 'Not specified' }}
                 </div>
               </div>
             </div>
@@ -1406,7 +1415,7 @@
                   <i class="bi bi-calendar3 me-1 text-secondary"></i>Scheduled Due Date
                 </div>
                 <div class="fw-bold text-dark" style="font-size: 0.95rem;">
-                  {{ (selectedRequest.taskDueDate || task?.dueDate) ? ((selectedRequest.taskDueDate || task?.dueDate) | date:'mediumDate') : 'Not specified' }}
+                  {{ (selectedRequest.taskDueDate || task.dueDate) ? ((selectedRequest.taskDueDate || task.dueDate) | date:'mediumDate') : 'Not specified' }}
                 </div>
               </div>
             </div>
@@ -1422,7 +1431,7 @@
                 <i class="bi bi-calendar3 me-1 text-secondary"></i>Current Task Due Date
               </div>
               <div class="fw-bold text-dark" style="font-size: 0.95rem;">
-                {{ (selectedRequest.taskDueDate || task?.dueDate) ? ((selectedRequest.taskDueDate || task?.dueDate) | date:'mediumDate') : '—' }}
+                {{ (selectedRequest.taskDueDate || task.dueDate) ? ((selectedRequest.taskDueDate || task.dueDate) | date:'mediumDate') : '—' }}
               </div>
             </div>
           </div>
@@ -1753,7 +1762,7 @@
       <div class="modal-body">
         <div class="mb-3">
           <label class="form-label fw-semibold">Current Due Date</label>
-          <input type="text" class="form-control modal-input-readonly" [value]="task?.dueDate | date:'mediumDate'"
+          <input type="text" class="form-control modal-input-readonly" [value]="task.dueDate | date:'mediumDate'"
             readonly disabled>
         </div>
         <div class="mb-3" *ngIf="activeApprovingRequest?.requestedDueDate">
@@ -1815,11 +1824,11 @@
           <div class="modal-alert-banner mb-4">
             <div>
               <div class="small text-muted uppercase-tracking">Submitting request for</div>
-              <strong class="text-dark">{{ task?.title }}</strong>
+              <strong class="text-dark">{{ task.title }}</strong>
             </div>
             <div class="text-end">
               <div class="small text-muted uppercase-tracking">Current Due Date</div>
-              <strong class="text-dark">{{ task?.dueDate | date:'mediumDate' }}</strong>
+              <strong class="text-dark">{{ task.dueDate | date:'mediumDate' }}</strong>
             </div>
           </div>
 
@@ -1868,9 +1877,9 @@
             <i class="bi bi-exclamation-triangle-fill mt-1"></i>
             <div class="small">
               <strong>Pre-Closure Notice:</strong> This task is scheduled for a future date
-              (Start: <strong>{{ task?.startDate ? (task?.startDate | date:'mediumDate') : 'Not specified' }}</strong>,
-              Due: <strong>{{ task?.dueDate ? (task?.dueDate | date:'mediumDate') : 'Not specified' }}</strong>,
-              Status: <strong>{{ formatStatus(task?.status) }}</strong>).
+              (Start: <strong>{{ task.startDate ? (task.startDate | date:'mediumDate') : 'Not specified' }}</strong>,
+              Due: <strong>{{ task.dueDate ? (task.dueDate | date:'mediumDate') : 'Not specified' }}</strong>,
+              Status: <strong>{{ formatStatus(task.status) }}</strong>).
               You will be asked to confirm closure before submission.
             </div>
           </div>
@@ -1882,8 +1891,8 @@
                 Requested New Due Date <span class="text-muted fw-normal">(Optional)</span>
               </label>
               <div class="d-flex align-items-center gap-2">
-                <span class="badge bg-light text-dark border small fw-normal" *ngIf="task?.dueDate">
-                  Current Due Date: <strong class="text-primary">{{ task?.dueDate | date:'mediumDate' }}</strong>
+                <span class="badge bg-light text-dark border small fw-normal" *ngIf="task.dueDate">
+                  Current Due Date: <strong class="text-primary">{{ task.dueDate | date:'mediumDate' }}</strong>
                 </span>
                 <span class="badge bg-primary-subtle text-primary border border-primary-subtle small fw-semibold px-2 py-1" *ngIf="newRequest.requestedDueDate">
                   <i class="bi bi-calendar-check me-1"></i>Requested: {{ newRequest.requestedDueDate | date:'mediumDate' }}
@@ -2272,8 +2281,8 @@
       <div class="modal-footer">
         <button class="btn btn-secondary px-4 rounded-3" data-bs-dismiss="modal">Cancel</button>
         <button type="button" class="btn btn-success px-4 rounded-3" [disabled]="isAddingReq || !requestForm.valid || 
-                           (newRequest.requestType === 'CLOSURE' && !task?.template && selectedProofs.length === 0) ||
-                           (newRequest.requestType === 'CLOSURE' && task?.template && !isTemplateClosureValid) ||
+                           (newRequest.requestType === 'CLOSURE' && !task.template && selectedProofs.length === 0) ||
+                           (newRequest.requestType === 'CLOSURE' && task.template && !isTemplateClosureValid) ||
                            (newRequest.requestType === 'EXTENSION' && !newRequest.remarks.trim())"
           (click)="addRequest()">
           <i *ngIf="isAddingReq" class="bi bi-arrow-repeat spinner me-2"></i>
