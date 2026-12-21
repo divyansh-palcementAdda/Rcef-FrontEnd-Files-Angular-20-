@@ -119,6 +119,12 @@
   color: #854d0e;
 }
 
+.status-upcoming {
+  background-color: #ecfeff;
+  border: 1px solid #a5f3fc;
+  color: #0e7490;
+}
+
 .status-delayed {
   background-color: #fef2f2;
   border: 1px solid #fecaca;
@@ -150,6 +156,10 @@
 
 .status-pending .status-dot {
   background-color: #d97706;
+}
+
+.status-upcoming .status-dot {
+  background-color: #06b6d4;
 }
 
 .status-delayed .status-dot {

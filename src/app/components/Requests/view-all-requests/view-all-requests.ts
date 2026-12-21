@@ -6,6 +6,7 @@ import { Subject, Subscription, of } from 'rxjs';
 import { debounceTime, distinctUntilChanged, finalize, catchError, takeUntil } from 'rxjs/operators';
 
 import { RequestApiService } from '../../../Services/request-api-service';
+import { isPreClosure } from '../../../Services/task-closure.util';
 import { JwtService } from '../../../Services/jwt-service';
 import { AuthApiService } from '../../../Services/auth-api-service';
 import { TaskRequestDto } from '../../../Model/TaskRequestDto';
@@ -112,17 +113,23 @@ export class ViewAllRequests implements OnInit, OnDestroy {
     isOpen: boolean;
     requestId: number | null;
     requestType: string | null;
+    taskTitle?: string | null;
+    taskStatus?: string | null;
     remarks: string;
     newDueDate: string;
     requestedDueDate?: string | null;
+    taskStartDate?: string | null;
     taskDueDate?: string | null;
   } = {
       isOpen: false,
       requestId: null,
       requestType: null,
+      taskTitle: null,
+      taskStatus: null,
       remarks: '',
       newDueDate: '',
       requestedDueDate: null,
+      taskStartDate: null,
       taskDueDate: null
     };
 
@@ -583,11 +590,21 @@ export class ViewAllRequests implements OnInit, OnDestroy {
       isOpen: true,
       requestId: request.requestId,
       requestType: request.requestType,
+      taskTitle: request.taskTitle || null,
+      taskStatus: request.taskStatus || null,
       remarks: '',
       newDueDate: initialNewDueDate,
       requestedDueDate: request.requestedDueDate || null,
+      taskStartDate: request.taskStartDate || null,
       taskDueDate: request.taskDueDate || null
     };
+  }
+
+  isPreClosureRequest(request: any): boolean {
+    if (!request || request.requestType !== 'CLOSURE') {
+      return false;
+    }
+    return isPreClosure(request.taskStartDate, request.taskDueDate);
   }
 
   closeApproveDialog(): void {

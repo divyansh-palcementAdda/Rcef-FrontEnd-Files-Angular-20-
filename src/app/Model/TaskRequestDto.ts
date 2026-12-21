@@ -7,6 +7,7 @@ export interface TaskRequestDto {
 
   taskId: number;
   taskTitle: string;
+  taskStartDate?: string;
   taskDueDate?: string;
 
   /** CLOSURE | EXTENSION */
