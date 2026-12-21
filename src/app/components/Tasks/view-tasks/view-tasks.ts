@@ -272,6 +272,11 @@ export class ViewTasksComponent implements OnInit, OnDestroy {
     });
   }
 
+  get isHod(): boolean {
+    const role = (this.authApiService.getCurrentRole() || this.currentUserRole || '').toUpperCase();
+    return role === 'HOD';
+  }
+
   get isHodOrTeacher(): boolean {
     const role = (this.currentUserRole || '').toUpperCase();
     return role === 'HOD' || role === 'TEACHER' || role.includes('HOD') || role.includes('TEACHER');
@@ -1376,10 +1381,12 @@ export class ViewTasksComponent implements OnInit, OnDestroy {
   }
 
   canDeleteTask(task: TaskDto): boolean {
+    if (this.isHod) return false;
     return this.authorizationService.canDeleteTask(task);
   }
 
   canBulkDelete(): boolean {
+    if (this.isHod) return false;
     return this.authorizationService.canBulkDeleteTasks();
   }
 
@@ -1555,6 +1562,7 @@ export class ViewTasksComponent implements OnInit, OnDestroy {
   }
 
   canEditTask(task: TaskDto): boolean {
+    if (this.isHod) return false;
     return this.authorizationService.canEditTask(task);
   }
 

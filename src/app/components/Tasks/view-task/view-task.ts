@@ -315,13 +315,18 @@ export class ViewTask implements OnInit, OnDestroy {
     this.checkUserPermissions(taskId);
   }
 
+  private isHodRole(): boolean {
+    const role = (this.authService.getCurrentRole() || this.currentUserRole || '').toUpperCase();
+    return role === 'HOD';
+  }
+
   canEditDelete(): boolean {
-    if (!this.task) return false;
+    if (!this.task || this.isHodRole()) return false;
     return this.authorizationService.canEditTask(this.task) || this.authorizationService.canDeleteTask(this.task);
   }
 
   canDeleteTask(): boolean {
-    if (!this.task) return false;
+    if (!this.task || this.isHodRole()) return false;
     return this.authorizationService.canDeleteTask(this.task);
   }
 
